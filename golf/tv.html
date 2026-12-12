@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Trou en Folie ! · écran TV</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@400;600;800;900&display=swap">
+<style>
+:root{--bg:#0f1530;--bg2:#18204a;--card:#263066;--ink:#fdf8ee;--mut:#a9b2d9;--line:rgba(253,248,238,.12);--gold:#ffd23f;--red:#ff5d73;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:radial-gradient(70% 40% at 40% -8%,rgba(63,181,255,.14) 0,transparent 70%),var(--bg) fixed;color:var(--ink);font:2vmin/1.35 "Nunito",system-ui,sans-serif;overflow:hidden}
+.screen{display:grid;grid-template-columns:1fr 30vmin;gap:2.4vmin;height:100vh;padding:2.4vmin 3vmin}
+.main{position:relative;display:flex;flex-direction:column;min-height:0;min-width:0}
+.head{display:flex;align-items:center;gap:2vmin;margin-bottom:1.2vmin}
+.brand{font:400 4.4vmin/1 "Lilita One",sans-serif;color:var(--gold);text-shadow:0 .5vmin 0 #a3243a}
+.kicker{font-size:2.1vmin;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);font-weight:900}
+.score{margin-left:auto;display:flex;align-items:center;gap:1.6vmin;font-weight:900;font-size:3vmin}
+.score .nm{max-width:22vmin;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.score .bd{display:flex;align-items:center;gap:1.6vmin;background:rgba(10,6,22,.8);border:1px solid var(--line);border-radius:1.6vmin;padding:.6vmin 2vmin}
+.score .bd b{font:400 5vmin/1 "Lilita One",sans-serif;min-width:4vmin;text-align:center}
+.score .clk{font:800 3vmin/1 "Nunito",sans-serif;color:var(--gold);font-variant-numeric:tabular-nums;min-width:9vmin;text-align:center}.score .clk.warn{color:var(--red)}
+#slot{flex:1;min-height:0;position:relative}
+#slot canvas{display:block}
+.side{display:flex;flex-direction:column;gap:1.6vmin;min-height:0}
+.codebox{background:var(--bg2);border:1px solid var(--line);border-radius:2vmin;padding:1.6vmin;text-align:center}
+.codebox img{width:70%;background:#fff;border-radius:1.2vmin;padding:.8vmin;image-rendering:pixelated}
+.codebox.mini{display:flex;align-items:center;gap:1.4vmin;text-align:left;padding:1vmin 1.4vmin}
+.codebox.mini img{width:9vmin}
+.code{font-weight:900;font-size:4.2vmin;letter-spacing:.14em}
+.mut{color:var(--mut)}
+.list{list-style:none;margin:0;padding:0;overflow:hidden}
+.list li{display:flex;align-items:center;gap:1.2vmin;padding:.8vmin .4vmin;border-bottom:1px solid var(--line);font-size:2.5vmin}
+.list li.on{color:var(--gold)}
+.sw{display:inline-block;vertical-align:middle;width:2.4vmin;height:2.4vmin;border-radius:50%;flex:none;box-shadow:0 0 1.2vmin var(--c);background:var(--c)}
+.pts{color:var(--gold);font-weight:900;font-variant-numeric:tabular-nums;font-size:2.9vmin;min-width:3vmin;text-align:right}
+.n{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.st{color:var(--mut);font-size:1.9vmin;white-space:nowrap}
+.over{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;text-align:center}
+.banner{background:rgba(26,18,48,.9);border:1px solid var(--line);border-radius:2.4vmin;padding:3vmin 5vmin;max-width:80%;backdrop-filter:blur(4px)}
+.big{font:400 6vmin/1.1 "Lilita One",sans-serif}
+.cd{font:400 22vmin/1 "Lilita One",sans-serif;color:var(--gold);text-shadow:0 1.2vmin 0 #a3243a;opacity:.8}
+.goal{font:400 16vmin/1 "Lilita One",sans-serif;color:var(--gold);text-shadow:0 1.2vmin 0 #a3243a;animation:boom .5s ease-out}
+.goal small{display:block;font:800 3.4vmin/1.2 "Nunito",sans-serif;color:var(--ink);text-shadow:0 .4vmin 1vmin rgba(0,0,0,.8)}
+@keyframes boom{from{transform:scale(.4);opacity:0}}
+.vs{display:flex;align-items:center;justify-content:center;gap:3vmin;font-size:4vmin;font-weight:900;margin-top:2vmin}
+.vs i{font:400 4vmin/1 "Lilita One",sans-serif;color:var(--gold);font-style:normal}
+.chipsP{display:flex;flex-wrap:wrap;gap:1.4vmin;justify-content:center;margin-top:3vmin}
+.chipsP>span{display:flex;align-items:center;gap:1.2vmin;background:var(--bg2);border-radius:5vmin;padding:1vmin 2.4vmin;font-size:3vmin}
+#msg{position:fixed;bottom:1vmin;left:0;right:0;text-align:center;color:var(--mut)}
+.turn{margin-left:auto;font-size:3vmin;font-weight:800;display:flex;align-items:center;gap:1.2vmin}.turn b{color:var(--gold)}
+.list li.turn{background:rgba(255,210,63,.1);border-radius:1vmin}
+.list .hs{color:var(--mut);font-size:2vmin;min-width:7vmin;text-align:right;white-space:nowrap}
+.tbl{border-collapse:collapse;font-size:2.4vmin;font-variant-numeric:tabular-nums;margin:2vmin auto 0}
+.tbl td,.tbl th{padding:.6vmin 1.1vmin;border-bottom:1px solid var(--line);text-align:center}.tbl th{color:var(--mut)}
+.tbl td.nmc{text-align:left;font-weight:800;white-space:nowrap}
+.tbl td.under{color:#7cf08b;font-weight:900}.tbl td.ace{color:var(--gold);font-weight:900}.tbl td.over{color:#ff9aa8}
+.pop{position:absolute;left:50%;top:12%;transform:translateX(-50%);font:400 7vmin/1.1 "Lilita One",sans-serif;color:var(--gold);text-shadow:0 .8vmin 0 #a3243a;text-align:center;pointer-events:none;opacity:0;transition:opacity .25s}
+.pop.on{opacity:1}.pop small{display:block;font:800 2.8vmin/1.3 "Nunito",sans-serif;color:var(--ink)}
+</style>
+</head>
+<body>
+<div class="screen"><div class="main"><div class="head"><div class="brand">Trou en Folie !</div><div class="kicker" id="kick"></div><div class="turn" id="turn"></div></div><div id="slot"></div><div class="over" id="over"></div><div class="pop" id="pop"></div></div><div class="side" id="side"></div></div>
+<div id="msg"></div>
+<script src="../config.js"></script>
+<script src="sync.js"></script>
+<script src="../chat.js"></script>
+<script src="jeu.js"></script>
+<script src="draw.js"></script>
+<script src="../qrcode.js"></script>
+<script>
+{
+  const T = window.TF, D = window.TFDraw;
+  const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  const now = () => Sync.now();
+  const P = Sync.parseHash(location.hash);
+  const $side = document.getElementById('side'), $over = document.getElementById('over'), $slot = document.getElementById('slot'), $kick = document.getElementById('kick'), $turn = document.getElementById('turn'), $pop = document.getElementById('pop');
+  let S = null, room = null, qr = null, others = null;
+  const cv = document.createElement('canvas'); $slot.appendChild(cv);
+  const view = new D.View(cv, 'tv'), replays = new D.Replays();
+  const sw = id => `<span class="sw" style="--c:${S ? T.colOf(S, id) : '#888'}"></span>`;
+  const swCol = col => `<span class="sw" style="--c:${T.COLS[col] ? T.COLS[col][0] : '#888'}"></span>`;
+  const plural = (n, w) => n + ' ' + w + (n > 1 ? 's' : '');
+  if (!P) { $over.innerHTML = `<div class="banner"><div class="big" style="font-size:4vmin">Ouvre cette page depuis le menu d’une partie (Écran TV).</div></div>`; }
+  else {
+    const joinUrl = location.origin + location.pathname.replace(/tv\.html$/, '') + '#' + P.key;
+    try { const q = qrcode(0, 'M'); q.addData(joinUrl); q.make(); qr = q.createDataURL(8, 2); } catch (e) {}
+    room = Sync.open(P.key, {
+      onState: s => { S = s; render(); },
+      onError: () => { document.getElementById('msg').textContent = 'Problème de connexion.'; }
+    });
+    room.sub('aim', m => { others = m; });
+    // la TV fait aussi passer au trou suivant (si les téléphones dorment)
+    setInterval(() => {
+      const g = S && S.game; render();
+      if (g && !g.over && g.next && now() >= g.next + 1500) { const h = g.h; commit(s => T.advance(s, now(), h) ? undefined : false); }
+    }, 500);
+    render();
+  }
+  function commit(fn) {
+    return room.commit(cur => { const next = JSON.parse(JSON.stringify(cur)); if (fn(next, now()) === false) throw { silent: true }; next.v = cur.v + 1; next.ts = Date.now(); return next; }).then(r => !!r.ok);
+  }
+  // le panneau de droite : code, classement
+  let sideKey = '';
+  function side() {
+    if (!S) return;
+    const g = S.game, big = !g || g.over;
+    let rows;
+    if (g) rows = T.ranking(S).map(r => { const b = g.balls[r.id]; const hs = g.over ? '' : b ? (b.done ? (b.sunk ? '⛳ ' + b.n : '✕ ' + b.n) : plural(b.n, 'coup')) : ''; return `<li class="${!g.over && g.mode === 'turn' && g.turn === r.id && !g.next ? 'turn' : ''}">${sw(r.id)}<span class="n">${esc(r.name)}</span><span class="hs">${hs}</span><span class="pts">${T.standing(g, r.id).t}</span></li>`; }).join('');
+    else rows = T.participants(S).map(p => `<li>${swCol(p.col)}<span class="n">${esc(p.name)}</span></li>`).join('');
+    const html = `<div class="codebox ${big ? '' : 'mini'}">${qr ? `<img src="${qr}" alt="QR code">` : ''}<div><div class="code">${esc(S.code)}</div><div class="mut">Scanne pour jouer</div></div></div>
+      <div class="kicker">${g ? 'Le classement' : 'Les joueurs'}</div><ul class="list">${rows}</ul>`;
+    if (html !== sideKey) { sideKey = html; $side.innerHTML = html; }
+  }
+  function table(g) {
+    const pars = g.list.map(i => T.HOLES[i].par);
+    return `<table class="tbl"><tr><th></th>${g.list.map((x, i) => `<th>${i + 1}</th>`).join('')}<th>Total</th></tr><tr><td class="nmc mut">Par</td>${pars.map(p => `<td class="mut">${p}</td>`).join('')}<td class="mut">${pars.reduce((a, b) => a + b, 0)}</td></tr>
+      ${T.ranking(S).map(r => `<tr><td class="nmc">${sw(r.id)} ${esc(r.name)}</td>${g.list.map((x, i) => { const v = g.cards[r.id][i]; const c = v == null ? '' : v === 1 ? 'ace' : v < pars[i] ? 'under' : v > pars[i] ? 'over' : ''; return `<td class="${c}">${v == null ? '·' : v}</td>`; }).join('')}<td><b>${r.t}</b></td></tr>`).join('')}</table>`;
+  }
+  let overKey = '';
+  function render() {
+    if (!S) { if (P) $over.innerHTML = `<div class="banner">Connexion à la partie ${esc(P.code)}…</div>`; return; }
+    side();
+    const g = S.game, n = now();
+    let html = '';
+    if (!g) {
+      $kick.textContent = 'Partie ' + S.code;
+      html = `<div class="banner"><div class="big">Tous au minigolf !</div><p class="mut" style="font-size:2.8vmin">Scannez le QR code pour rejoindre la partie <b style="color:var(--ink)">${esc(S.code)}</b>, puis ${esc(T.nameOf(S, S.hostId))} lance le premier trou.</p>
+        <div class="chipsP">${T.participants(S).map(p => `<span>${swCol(p.col)}${esc(p.name)}</span>`).join('')}</div>
+        <p class="mut" style="font-size:2.2vmin;margin-top:3vmin">Chacun tape sur son téléphone : on tire en arrière, on relâche… et on vise le trou.</p></div>`;
+    } else if (g.over) {
+      $kick.textContent = 'Fin de la partie';
+      const rk = T.ranking(S), best = rk[0], ties = rk.filter(r => r.t === best.t).length > 1;
+      html = `<div class="banner"><div style="font-size:7vmin">🏆</div><div class="big">${ties ? 'Égalité en tête !' : sw(best.id) + ' ' + esc(best.name) + ' gagne !'}</div>${table(g)}</div>`;
+    } else if (g.next && n >= (g.hend || 0)) {
+      const h = T.HOLES[T.holeOf(g)], left = Math.max(0, Math.ceil((g.next - n) / 1000)), last = g.h + 1 >= g.list.length;
+      html = `<div class="banner"><div class="kicker">Trou ${g.h + 1} · ${esc(h.name)} · par ${h.par}</div>
+        <div class="chipsP">${g.ids.slice().sort((a, b) => g.cards[a][g.h] - g.cards[b][g.h]).map(id => `<span>${sw(id)}${esc(T.nameOf(S, id))} · <b>${g.cards[id][g.h]}</b> <small class="mut">${esc(g.balls[id].gave ? 'ramassée' : T.scoreWord(g.cards[id][g.h], h.par))}</small></span>`).join('')}</div>
+        <p class="mut" style="font-size:2.6vmin;margin-top:3vmin">${last ? 'Les résultats' : 'Trou suivant'} dans ${left} s</p></div>`;
+    }
+    if (html !== overKey) { overKey = html; $over.innerHTML = html; }
+  }
+  const seen = {};
+  function pop(msg, sub) { $pop.innerHTML = esc(msg) + (sub ? `<small>${esc(sub)}</small>` : ''); $pop.classList.add('on'); clearTimeout(pop.t); pop.t = setTimeout(() => $pop.classList.remove('on'), 2200); }
+  let turnKey = '';
+  function frame(t) {
+    requestAnimationFrame(frame);
+    const W = $slot.clientWidth, H = $slot.clientHeight;
+    view.size(W, H);
+    const g = S && S.game;
+    if (!g || g.over) { view.frame(t, {}); if (turnKey) { turnKey = ''; $turn.innerHTML = ''; } return; }
+    view.layout({ x: 0, y: 0, w: W, h: H }, 'auto');
+    const hi = T.holeOf(g), h = T.HOLES[hi], n = now();
+    $kick.textContent = 'Trou ' + (g.h + 1) + '/' + g.list.length + ' · ' + h.name + ' · par ' + h.par;
+    const balls = g.ids.map(id => { const b = g.balls[id]; if (!b) return null; const p = replays.pos(id, hi, b, n); return { ...p, key: id + b.k, col: T.colOf(S, id), name: T.nameOf(S, id), glow: g.mode === 'turn' && g.turn === id && !g.next && T.canShoot(g, id, n) }; }).filter(Boolean);
+    let a = null;
+    if (others && others.k >= 0 && others.h === g.h && n - others.t < 1500) { const ob = g.balls[others.id]; if (ob && ob.k === others.k && !ob.done && (!ob.s || n >= ob.s.at + ob.s.dur)) a = { x: ob.x, y: ob.y, a: others.a, p: others.p }; }
+    view.frame(t, { hi, now: n, balls, aim: a, names: true });
+    // les annonces
+    g.ids.forEach(id => {
+      const b = g.balls[id]; if (!b || !b.s) return;
+      const key = g.id + ':' + g.h + ':' + id + ':' + b.s.k, end = b.s.at + b.s.dur;
+      if (seen[key] || n < end) return; seen[key] = 1; if (n - end > 2500) return;
+      if (b.s.res === 'sunk') { view.confetti(h.cup[0], h.cup[1], t); const w = T.scoreWord(b.n, h.par); pop(T.nameOf(S, id) + (w === 'Par' ? ' : dans le trou !' : ' : ' + w), plural(b.n, 'coup')); }
+      else if (b.s.res === 'water') pop('Plouf !', T.nameOf(S, id) + ' : +1 coup de pénalité');
+    });
+    const tk = g.next ? '' : g.mode === 'turn' && g.turn ? `Au tour de ${sw(g.turn)}<b>${esc(T.nameOf(S, g.turn))}</b>` : 'Tous en même temps';
+    if (tk !== turnKey) { turnKey = tk; $turn.innerHTML = tk; }
+  }
+  requestAnimationFrame(frame);
+  window.__tv = { get state() { return S; }, view };
+}
+</script>
+</body>
+</html>

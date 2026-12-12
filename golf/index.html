@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Trou en Folie ! · minigolf entre amis</title>
+<meta name="description" content="Minigolf vu du dessus, chacun sur son téléphone : tire en arrière, relâche et vise le trou. 9 trous (moulin, mare, tunnels, patinoire…), chacun son tour ou tous en même temps, écran TV facultatif.">
+<meta name="theme-color" content="#0f1530">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@400;600;800;900&display=swap">
+<style>
+/* VOICE: animateur de minigolf de fête foraine, taquin : « Plouf ! », « Birdie ! », « À toi de jouer ! »
+   IDEA: le minigolf de kermesse un soir d'été : pelouse rayée, bordures en bois peint, moulin, champignons rouges à pois, guirlandes
+   COLOUR and TYPE: nuit bleu marine, vert pelouse, crème des bordures, rouge framboise et jaune citron ; Lilita One pour les titres, Nunito pour le reste */
+:root{--bg:#0f1530;--bg2:#18204a;--card:#263066;--ink:#fdf8ee;--mut:#a9b2d9;--line:rgba(253,248,238,.12);--gold:#ffd23f;--red:#ff5d73;--grass:#3aa64c;--me:#ffd23f;color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+:root{--bg:#1a1230;--bg2:#251a42;--card:#33255a;--ink:#fff6ec;--mut:#b6a6cf;--line:rgba(255,246,236,.12);--gold:#ffc83d;--red:#ff6a5d;--grass:#46a752;--me:#ffc83d;color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Nunito",system-ui,sans-serif;overflow-x:clip}
+body{min-height:100dvh;padding-bottom:calc(env(safe-area-inset-bottom) + 30px);background:radial-gradient(90% 42% at 50% -8%,rgba(63,181,255,.16) 0,transparent 70%),radial-gradient(60% 36% at 100% 0,rgba(255,93,115,.14) 0,transparent 70%),var(--bg);background-attachment:fixed}
+body.playing{overflow:hidden;padding:0;overscroll-behavior:none}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:14px;min-height:50px;padding:0 18px;font-weight:800;background:var(--card)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button:disabled{opacity:.45}
+.btn-main{background:var(--red);color:#fff;width:100%;font-size:18px;box-shadow:0 5px 0 #a3243a}
+.btn-main:active{transform:translateY(3px);box-shadow:0 2px 0 #a3243a}
+.btn-soft{background:var(--card);width:100%}
+.btn-line{background:none;border:1px solid var(--line);width:100%}
+.btn-small{min-height:42px;padding:0 10px;font-size:14px;border-radius:10px}
+input{width:100%;min-height:50px;border-radius:12px;border:1px solid var(--line);background:#0a0e22;padding:0 14px;font-size:17px}
+label{display:block;font-size:14px;color:var(--mut);margin:14px 0 6px}
+.wrap{max-width:560px;margin:0 auto;padding:0 16px}
+.disp,h1{font-family:"Lilita One",system-ui,sans-serif;font-weight:400;letter-spacing:.01em}
+h1{font-size:30px;line-height:1.1;margin:0}
+h2{font-size:22px;margin:24px 0 10px;font-weight:900}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.mut{color:var(--mut)}.small{font-size:14px}
+.top{position:sticky;top:0;z-index:5;background:linear-gradient(var(--bg) 70%,transparent);padding:calc(env(safe-area-inset-top) + 10px) 16px 12px;display:flex;align-items:center;gap:10px;max-width:560px;margin:0 auto}
+.code{font:900 20px/1 "Nunito",sans-serif;letter-spacing:.14em;background:none;padding:0 4px;min-height:44px;display:flex;align-items:center;gap:8px;flex:none}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--red);flex:none}.dot.on{background:#7be05a}
+.grow{flex:1}
+.ico{width:46px;min-height:46px;padding:0;display:grid;place-items:center;font-size:20px;flex:none}
+.hero{padding:calc(env(safe-area-inset-top) + 26px) 0 6px;text-align:center}
+.hero p{margin:12px 0 0;color:var(--mut)}
+.logo .art{width:min(84vw,320px);height:auto;display:block;margin:0 auto -6px}
+.logo .word{font:400 min(13vw,56px)/1 "Lilita One",sans-serif;color:var(--gold);text-shadow:0 4px 0 #a3243a,0 0 28px rgba(255,210,63,.35)}
+@media (prefers-reduced-motion:no-preference){.logo .blades{animation:spin 4s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}.logo .ball{animation:roll 2.4s ease-in-out infinite}@keyframes roll{0%,100%{transform:translateX(0)}50%{transform:translateX(8px)}}}
+.panel{background:var(--bg2);border:1px solid var(--line);border-radius:20px;padding:16px;margin:14px 0}
+.row{display:flex;gap:10px;align-items:center}
+.list{list-style:none;margin:0;padding:0}
+.list li{display:flex;align-items:center;gap:12px;padding:10px 2px;border-bottom:1px solid var(--line)}
+.list li:last-child{border-bottom:0}
+.sw{width:22px;height:22px;border-radius:50%;background:var(--c,#888);flex:none;display:inline-block;box-shadow:0 0 10px var(--c,#888);vertical-align:middle}
+.swb{background:none;padding:6px;min-height:40px;border-radius:10px;border:1px dashed var(--line)}
+.pts{font-weight:900;color:var(--gold);font-variant-numeric:tabular-nums;min-width:22px;text-align:right}
+.tag{font-size:12px;font-weight:800;padding:3px 9px;border-radius:20px;background:rgba(255,255,255,.08);color:var(--mut);white-space:nowrap}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{min-height:42px;border-radius:21px;padding:0 15px;background:var(--card);font-weight:600}
+.chip.on{background:var(--ink);color:var(--bg)}
+.kicker{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);font-weight:900;margin:6px 0 10px}
+.qr{display:block;margin:8px auto;width:210px;height:210px;border-radius:12px;background:#fff;padding:8px;image-rendering:pixelated}
+.result{text-align:center;margin:10px 0 8px}
+.podium .rk{font:400 22px/1 "Lilita One",sans-serif;width:26px;text-align:center;color:var(--mut)}
+.podium li:first-child .rk{color:var(--gold)}
+.crown{font-size:44px}
+.next{text-align:center;color:var(--gold);font-weight:800;margin:8px 0 0;min-height:1.4em}
+.cols{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.colb{display:flex;align-items:center;gap:10px;justify-content:flex-start;background:var(--card);text-transform:capitalize}
+.colb span{width:22px;height:22px;border-radius:50%;background:var(--c);box-shadow:0 0 12px var(--c)}
+.colb small{margin-left:auto;font-weight:600;color:var(--mut);text-transform:none;font-size:12px}
+.colb.on{outline:2px solid var(--c)}
+.slot.watch{position:relative;height:min(70vw,360px);margin-bottom:10px}
+.slot.watch canvas{display:block}
+/* l'écran de jeu */
+.play{position:fixed;inset:0;user-select:none;-webkit-user-select:none;background:#0f1530}
+.field{position:absolute;inset:0;touch-action:none}
+.field .slot{position:absolute;inset:0}
+.field canvas{display:block}
+.hud{position:absolute;left:0;right:0;top:0;display:flex;align-items:flex-start;gap:8px;padding:calc(env(safe-area-inset-top) + 6px) calc(env(safe-area-inset-right) + 8px) 4px calc(env(safe-area-inset-left) + 10px);pointer-events:none;background:linear-gradient(rgba(15,21,48,.95) 60%,rgba(15,21,48,0))}
+.hud button,.hud .skip{pointer-events:auto}
+.hudin{flex:1}
+.hrow{display:flex;align-items:center;gap:10px}
+.hole{flex:1;display:flex;align-items:baseline;gap:8px;overflow:hidden}
+.hn{font:400 22px/1 "Lilita One",sans-serif;color:var(--gold);white-space:nowrap}.hn small{font-size:14px;color:var(--mut)}
+.ht{font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink)}
+.par{font-weight:900;text-align:right;white-space:nowrap;line-height:1.1}.par small{display:block;font-weight:700;font-size:12px;color:var(--mut)}
+.tline{font-size:14px;margin-top:4px;min-height:22px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;color:var(--mut)}
+.tline b{color:var(--ink)}.tline .go{color:var(--gold);font:400 18px/1 "Lilita One",sans-serif;letter-spacing:.02em}
+.tline .sw{width:14px;height:14px}
+.skip{min-height:30px;padding:0 10px;font-size:13px;background:var(--red);color:#fff}
+.bbar{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;gap:6px;padding:6px calc(env(safe-area-inset-right) + 8px) calc(env(safe-area-inset-bottom) + 6px) calc(env(safe-area-inset-left) + 8px);pointer-events:none;background:linear-gradient(rgba(15,21,48,0),rgba(15,21,48,.95) 40%)}
+.bbar button{pointer-events:auto}
+.bbin{flex:1;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-right:54px}
+.sc{display:flex;align-items:center;gap:5px;background:rgba(38,48,102,.85);border-radius:16px;padding:4px 10px 4px 6px;font-size:13px;white-space:nowrap;border:1px solid transparent}
+.sc .sw{width:12px;height:12px}.sc b{font-variant-numeric:tabular-nums}.scn{max-width:80px;overflow:hidden;text-overflow:ellipsis}
+.sc.me{border-color:var(--me)}.sc.turn{background:var(--ink);color:var(--bg)}
+.ico.small{width:42px;min-height:42px;font-size:18px;background:rgba(38,48,102,.9)}
+.hend{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(92%,420px);background:rgba(24,32,74,.96);border:1px solid var(--line);border-radius:20px;padding:14px 16px;display:none;box-shadow:0 20px 50px rgba(0,0,0,.5)}
+.hend.on{display:block;animation:pop .35s ease-out}
+.hend .kicker{text-align:center}
+.popmsg{position:absolute;left:50%;top:22%;transform:translate(-50%,0) scale(.9);font:400 30px/1.1 "Lilita One",sans-serif;color:var(--gold);text-shadow:0 3px 0 #a3243a,0 0 18px rgba(0,0,0,.6);opacity:0;pointer-events:none;text-align:center;width:90%;transition:opacity .2s,transform .2s}
+.popmsg small{display:block;font:800 14px/1.3 "Nunito",sans-serif;color:var(--ink);margin-top:5px;text-shadow:0 2px 6px rgba(0,0,0,.8)}
+.popmsg.show{opacity:1;transform:translate(-50%,-10px) scale(1)}
+.popmsg.warn{color:#7fd0ff;text-shadow:0 3px 0 #1d4f8a,0 0 18px rgba(0,0,0,.6)}
+/* carte de score */
+.card{overflow-x:auto;background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:6px}
+.card table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+.card th,.card td{padding:6px 5px;text-align:center;border-bottom:1px solid var(--line)}
+.card th{color:var(--mut);font-weight:800}
+.card .parr td{color:var(--mut);font-size:12px}
+.card .nmc{text-align:left;white-space:nowrap;max-width:110px;overflow:hidden;text-overflow:ellipsis;font-weight:800}
+.card .nmc .sw{width:12px;height:12px;margin-right:5px}
+.card tr.me td{background:rgba(255,210,63,.08)}
+.card td.under{color:#7cf08b;font-weight:900}.card td.ace{color:var(--gold);font-weight:900}.card td.over{color:#ff9aa8}
+/* accueil : invitation / deux choix */
+.inv .hero p{display:none}
+.inv .hero{padding-top:calc(env(safe-area-inset-top) + 16px)}
+.invite{text-align:center;border-width:2px}
+.invite .kick{font-size:13px;text-transform:uppercase;letter-spacing:.12em;color:var(--mut);font-weight:700}
+.invite .bigcode{font-size:44px;font-weight:800;letter-spacing:.2em;line-height:1.1;margin:4px 0 2px;padding-left:.2em}
+.invite label{text-align:left}
+.opt-t{font-weight:800;font-size:17px;margin:0 0 2px}
+.opt-d{margin:0 0 12px;color:var(--mut);font-size:14px}
+.or{text-align:center;color:var(--mut);font-size:13px;margin:-4px 0;text-transform:uppercase;letter-spacing:.14em}
+.linkish{background:none;border:0;color:var(--mut);text-decoration:underline;font-weight:600;font-size:14px;width:100%;min-height:44px}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 24px);transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;font-weight:700;z-index:50;max-width:90vw;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--bg2);width:100%;max-width:560px;border-radius:24px 24px 0 0;padding:20px 18px calc(env(safe-area-inset-bottom) + 20px);max-height:88dvh;overflow:auto}
+.sheet h2{margin-top:4px}
+.stack>*+*{margin-top:10px}
+.rules p{margin:8px 0}.rules ul{padding-left:4px;list-style:none}.rules li{margin:4px 0}
+.hidden{display:none!important}
+@media (prefers-reduced-motion:no-preference){.pop{animation:pop .35s ease-out}@keyframes pop{from{transform:scale(.9);opacity:.3}to{transform:none;opacity:1}}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="../config.js"></script>
+<script src="sync.js"></script>
+<script src="../chat.js"></script>
+<script src="../clavier.js"></script>
+<script src="jeu.js"></script>
+<script src="draw.js"></script>
+<script src="../qrcode.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
