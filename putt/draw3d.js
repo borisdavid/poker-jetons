@@ -54,13 +54,23 @@
     this.quad(p(A, -1, b0), p(A, 1, b0), a1, a2, kSide);
     this.quad(p(Bp, 1, b1), p(Bp, -1, b1), c2, c1, kSide);
   };
-  Builder.prototype.mesh = function () {
+  Builder.prototype.mesh = function (map) {
     const g = new TH.BufferGeometry();
     g.setAttribute('position', new TH.Float32BufferAttribute(this.p, 3));
     g.setAttribute('color', new TH.Float32BufferAttribute(this.c, 3));
+    if (map) { // damier en losanges : coordonnées de texture tournées de 45°
+      const uv = []; for (let i = 0; i < this.p.length; i += 3) { const x = this.p[i], z = this.p[i + 2]; uv.push((x + z) / 18, (x - z) / 18); }
+      g.setAttribute('uv', new TH.Float32BufferAttribute(uv, 2));
+    }
     g.computeVertexNormals();
-    return new TH.Mesh(g, new TH.MeshLambertMaterial({ vertexColors: true }));
+    return new TH.Mesh(g, new TH.MeshLambertMaterial({ vertexColors: true, map: map || null }));
   };
+  function checkerTexture() {
+    const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d');
+    g.fillStyle = '#ffffff'; g.fillRect(0, 0, 64, 64); g.fillStyle = '#c4c4c4'; g.fillRect(0, 0, 32, 32); g.fillRect(32, 32, 32, 32);
+    const t = new TH.CanvasTexture(c); t.wrapS = t.wrapT = TH.RepeatWrapping; t.magFilter = TH.NearestFilter; t.anisotropy = 4; t.colorSpace = TH.SRGBColorSpace;
+    return t;
+  }
   const mix = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
 
   function dotsTexture() {
@@ -92,8 +102,8 @@
     this.cv = r.domElement;
     this.scene = new TH.Scene();
     this.cam = new TH.PerspectiveCamera(52, 1, 0.5, 2000);
-    this.scene.add(new TH.HemisphereLight(0xfff0e0, 0x55488f, 1.05));
-    const sun = new TH.DirectionalLight(0xfff1d8, 1.25); sun.position.set(-60, 120, 40); this.scene.add(sun);
+    this.scene.add(new TH.HemisphereLight(0xe8ecff, 0x3a3550, 0.75));
+    const sun = new TH.DirectionalLight(0xfff6e8, 1.7); sun.position.set(-94, 70, -35); this.scene.add(sun);
     this.W = 0; this.H = 0; this.hi = -1; this.hole = null;
     this.yaw = -Math.PI / 2; this.pitch = 0.62; this.dist = 52; this.over = false;
     this.tgt = new TH.Vector3(50, 0, 140); this.tgtWant = this.tgt.clone();
@@ -109,7 +119,7 @@
     this.cam.aspect = w / h; this.cam.updateProjectionMatrix();
   };
   V.clouds = function () {
-    const g = new TH.Group(), m = new TH.MeshLambertMaterial({ color: 0xffffff, transparent: true, opacity: 0.9 }), rnd = P.rng(7);
+    const g = new TH.Group(), m = new TH.MeshLambertMaterial({ color: 0xdcdcf0, transparent: true, opacity: 0.55 }), rnd = P.rng(7);
     for (let i = 0; i < 16; i++) {
       const a = rnd() * TAU, d = 160 + rnd() * 260, c = new TH.Group();
       for (let k = 0; k < 5; k++) { const s = new TH.Mesh(new TH.SphereGeometry(6 + rnd() * 9, 12, 8), m); s.position.set(k * 9 - 18 + rnd() * 6, rnd() * 5, rnd() * 8); s.scale.y = 0.6; c.add(s); }
@@ -126,21 +136,30 @@
     if (this.hole) { this.scene.remove(this.hole); this.hole.traverse(o => { if (o.geometry) o.geometry.dispose(); }); }
     Object.values(this.balls).forEach(b => this.scene.remove(b.g)); this.balls = {};
     this.hi = hi;
-    const h = P.HOLES[hi], Pp = P.prep(hi), grp = this.hole = new TH.Group(), B = new Builder();
-    const grassA = col('#46b957'), grassB = col('#3ba84d'), sand = col('#ead08f'), ice = col('#cdeffd'), wood = col('#b07a45'), woodD = col('#8b5a32');
-    const cream = col('#f6ead0'), creamS = col('#d9c7a4'), rock = col('#6a4f7a'), rockD = col('#3d2d52');
+    const h = P.HOLES[hi], Pp = P.prep(hi), grp = this.hole = new TH.Group(), B = new Builder(), F = new Builder();
+    if (!this.checker) this.checker = checkerTexture();
+    // damier en losanges (il se déforme sur les pentes), lignes de niveau tous les 0,5 de hauteur, ombrage selon la pente
+    const grassA = col('#4cab3e'), grassB = grassA, sand = col('#e2c784'), ice = col('#cdeffd'), wood = col('#b07a45'), woodD = col('#8b5a32');
+    const cream = col('#e4dccd'), creamS = col('#8f8577'), rock = col('#55506a'), rockD = col('#3a364c'), dark = [0.05, 0.12, 0.05];
+    const LX = -0.94, LY = -0.35; // d'où vient la lumière (vu du dessus)
     const inFloor = (x, y) => h.floor.some(p => P.inPoly(p, x, y)) && !(h.blocks || []).some(p => P.inPoly(p, x, y));
     const inBridge = (x, y) => (h.bridges || []).some(r => x >= r[0] && x <= r[0] + r[2] && y >= r[1] && y <= r[1] + r[3]);
     // la pelouse : une case par unité
     for (let gy = 0; gy < P.H; gy++) for (let gx = 0; gx < P.W; gx++) {
       const cx = gx + 0.5, cy = gy + 0.5;
       if (!inFloor(cx, cy)) continue;
-      let k = Math.floor((gx + gy * 0.6) / 6) % 2 ? grassA : grassB, water = false;
+      let k = grassA, water = false;
       for (const z of Pp.zones) if (P.inZone(z, cx, cy)) { if (z.t === 'water') water = true; else if (z.t === 'sand') k = sand; else if (z.t === 'ice') k = ice; }
       if (water && !inBridge(cx, cy)) continue;
       if (water) k = gy % 3 ? wood : woodD;
       const c = [[gx, gy], [gx + 1, gy], [gx + 1, gy + 1], [gx, gy + 1]].map(p => [p[0], H(h, p[0], p[1]), p[1]]);
-      B.quad(c[0], c[3], c[2], c[1], k);
+      if (!water) {
+        const tr = P.terrainAt(h, cx, cy), lit = Math.max(0.62, Math.min(1.4, 1 + 5 * (-tr.gx * LX - tr.gy * LY) + tr.h * 0.025));
+        k = k.map(v => Math.min(1, v * lit));
+        const lo = Math.min(c[0][1], c[1][1], c[2][1], c[3][1]), hi3 = Math.max(c[0][1], c[1][1], c[2][1], c[3][1]);
+        if (hi3 - lo > 1e-3 && Math.floor(hi3 / 0.5 - 1e-6) !== Math.floor(lo / 0.5 - 1e-6)) k = mix(k, dark, 0.35);
+      }
+      F.quad(c[0], c[3], c[2], c[1], k);
     }
     // le dessous de l'île et les bordures
     const segs = (poly, fn) => poly.forEach((p, i) => { const q = poly[(i + 1) % poly.length]; fn(p, q); });
@@ -152,19 +171,23 @@
         // la falaise sous la bordure
         const nx = -(y1 - y0) / (L / n), ny = (x1 - x0) / (L / n), side = inFloor(xm + nx * 2, ym + ny * 2) ? -1 : 1, o = 1.3 * side;
         const a = [x0 + nx * o, H(h, x0, y0), y0 + ny * o], b = [x1 + nx * o, H(h, x1, y1), y1 + ny * o];
-        B.quad(a, b, [b[0], hm - 12, b[2]], [a[0], hm - 12, a[2]], mix(rock, rockD, 0.3));
-        B.quad([a[0], hm - 12, a[2]], [b[0], hm - 12, b[2]], [b[0] * 0.9 + 5, hm - 22, b[2] * 0.9 + 8], [a[0] * 0.9 + 5, hm - 22, a[2] * 0.9 + 8], rockD);
-        B.wall(x0, y0, x1, y1, H(h, x0, y0), H(h, x1, y1), 2.6, 2.1, cream, creamS);
+        // le bloc de l'île : bords droits, épais
+        B.quad(a, b, [b[0], hm - 7, b[2]], [a[0], hm - 7, a[2]], rock);
+        B.wall(x0, y0, x1, y1, H(h, x0, y0), H(h, x1, y1), 3, 2.6, cream, creamS);
       }
     }));
-    // les blocs en bois
+    // le dessous de l'île
+    h.floor.forEach(poly => {
+      const tris = TH.ShapeUtils.triangulateShape(poly.map(p => new TH.Vector2(p[0], p[1])), []);
+      tris.forEach(t => { const a = poly[t[0]], b = poly[t[1]], c = poly[t[2]]; B.tri([a[0], H(h, a[0], a[1]) - 7, a[1]], [b[0], H(h, b[0], b[1]) - 7, b[1]], [c[0], H(h, c[0], c[1]) - 7, c[1]], rockD); });
+    });
+    // les blocs (pierre)
     (h.blocks || []).forEach(poly => {
       let lo = 1e9, hi2 = -1e9; poly.forEach(p => { const v = H(h, p[0], p[1]); lo = Math.min(lo, v); hi2 = Math.max(hi2, v); });
       const top = hi2 + 2.6, bot = lo - 0.6;
       const tris = TH.ShapeUtils.triangulateShape(poly.map(p => new TH.Vector2(p[0], p[1])), []);
-      tris.forEach(t => { const a = poly[t[0]], b = poly[t[1]], c = poly[t[2]]; B.tri([a[0], top, a[1]], [c[0], top, c[1]], [b[0], top, b[1]], wood); });
-      segs(poly, (p, q) => B.quad([p[0], bot, p[1]], [q[0], bot, q[1]], [q[0], top, q[1]], [p[0], top, p[1]], woodD));
-      segs(poly, (p, q) => { const L = Math.hypot(q[0] - p[0], q[1] - p[1]); B.box((p[0] + q[0]) / 2, (p[1] + q[1]) / 2, top - 0.3, top + 0.35, L + 1, 1.6, Math.atan2(q[1] - p[1], q[0] - p[0]), cream, creamS); });
+      tris.forEach(t => { const a = poly[t[0]], b = poly[t[1]], c = poly[t[2]]; B.tri([a[0], top, a[1]], [c[0], top, c[1]], [b[0], top, b[1]], cream); });
+      segs(poly, (p, q) => B.quad([p[0], bot, p[1]], [q[0], bot, q[1]], [q[0], top, q[1]], [p[0], top, p[1]], creamS));
     });
     // l'eau (bassin un peu plus bas que le sol)
     Pp.zones.forEach(z => {
@@ -174,7 +197,7 @@
       wm.position.set(r[0] + r[2] / 2, hz - 2.2, r[1] + r[3] / 2); grp.add(wm);
       B.box(r[0] + r[2] / 2, r[1] + r[3] / 2, hz - 8, hz - 3.6, r[2], r[3], 0, rockD, rockD);
     });
-    const course = B.mesh(); grp.add(course);
+    grp.add(B.mesh()); grp.add(F.mesh(this.checker));
     // le départ
     const tee = new TH.Mesh(new TH.PlaneGeometry(12, 8), new TH.MeshLambertMaterial({ color: 0x2c7a3a }));
     tee.rotation.x = -Math.PI / 2; tee.position.set(h.tee[0], H(h, h.tee[0], h.tee[1]) + 0.04, h.tee[1]); grp.add(tee);
@@ -312,7 +335,7 @@
       e.ball.material.transparent = !!b.ghost; e.ball.material.opacity = b.ghost ? 0.6 : 1;
       e.sh.position.y = 0.06; e.sh.visible = b.st !== 'sinking';
       e.glow.visible = !!b.glow; if (b.glow) { const k = 0.5 + 0.5 * Math.sin(t / 220); e.glow.position.y = 0.08; e.glow.scale.setScalar(1 + k * 0.35); e.glow.material.opacity = 0.4 + 0.5 * k; }
-      if (e.tag) { e.tag.visible = !!o.names && b.st !== 'splash'; const s = this.mode === 'tv' ? 3.8 : 2.4; e.tag.scale.set(s * e.tag.userData.ratio, s, 1); e.tag.position.y = P.R * 2 + 2.2 + (this.mode === 'tv' ? 2 : 0) + stack * s * 1.15; }
+      if (e.tag) { e.tag.visible = !!o.names && b.st !== 'splash'; const s = this.mode === 'tv' ? 3.8 : 2.4; e.tag.scale.set(s * e.tag.userData.ratio, s, 1); e.tag.position.y = P.R * 2 + 2.2 + (this.mode === 'tv' ? 2 : 0) + stack * s * 1.5; }
     });
     Object.keys(this.balls).forEach(id => { if (!seen[id]) { this.scene.remove(this.balls[id].g); delete this.balls[id]; } });
     // la visée

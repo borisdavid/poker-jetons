@@ -35,6 +35,7 @@ En plus, le **relief** : les rampes et les cuvettes font rouler la balle (une mo
 ## Technique
 
 - `putt/jeu.js` : même moteur que Trou en Folie ! (120 pas/s, déterministe, coup `{ a, p, ph }` rejoué partout) avec un terrain en hauteur : `terrain` (niveaux et rampes, le dernier qui contient le point gagne) et `bowls` (cuvettes / bosses en cosinus). La pente pousse la balle : accélération = −600 × pente (`GRAV`). Exporté en `window.PP`.
+- Lisibilité du relief (Boris, 12/12 : « le relief est difficilement lisible », capture de Neverputt) : pelouse en damier de losanges (texture, coordonnées tournées de 45°, qui se déforme sur les pentes), ombrage par case selon la pente et la hauteur, lignes de niveau tous les 0,5, lumière rasante, bordures et blocs en pierre épais, île en bloc aux bords droits, ciel gris-violet sobre. Inspiré, pas copié.
 - `putt/draw3d.js` : Three.js r159 (`putt/three.min.js`, copie locale, script classique, global `THREE`). Pelouse en cases de 1 unité (couleur par case, normales à plat), bordures qui suivent le relief, falaises sous l’île, blocs en prisme, champignons, moulins et bloc mobile mis à jour à chaque image, drapeau, tunnels, nuages. Sans WebGL : message qui renvoie vers Trou en Folie !.
 - Salle : `rooms/putt-CODE` (transactions) et `rooms/putt-CODE-c-aim` (visée en direct) ; MQTT de secours `putt-v1/…`. Discussion : `chat.js` (`rooms/putt-CODE-chat`). Clés locales `pp.*`.
 
